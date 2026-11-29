@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Desk Clock</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; }
+  body {
+    background-color: #0b0b0c;
+    color: #e5e5e7;
+    font-family: -apple-system, Helvetica, Arial, sans-serif;
+    height: 100vh;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 30px 40px;
+    overflow: hidden;
+  }
+  .date-bar {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #8e8e93;
+    text-transform: uppercase;
+  }
+  .clock-container {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+  }
+  .flip-card {
+    position: relative;
+    background: #1c1c1e;
+    border-radius: 18px;
+    width: 240px;
+    height: 270px;
+    margin: 0 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    font-size: 165px;
+    font-weight: 700;
+    color: #f2f2f7;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+    border: 1px solid #2c2c2e;
+  }
+  .flip-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    background: #0b0b0c;
+  }
+  .ampm {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #8e8e93;
+  }
+  .colon {
+    font-size: 110px;
+    font-weight: 700;
+    color: #48484a;
+    margin: 0 4px;
+  }
+  .timer-box {
+    background: #161618;
+    border: 1px solid #2c2c2e;
+    border-radius: 16px;
+    padding: 16px 32px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+  .timer-display {
+    font-size: 46px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-right: 28px;
+    color: #ff9f0a;
+    min-width: 145px;
+    text-align: center;
+  }
+  button {
+    background: #2c2c2e;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+  button:active { background: #48484a; }
+  .btn-start { background: #30d158; color: #000; }
+</style>
+</head>
+<body>
+
+  <div class="date-bar" id="dateText">LOADING DATE...</div>
+
+  <div class="clock-container">
+    <div class="flip-card">
+      <span id="hours">12</span>
+      <span class="ampm" id="ampm">AM</span>
+    </div>
+    <div class="colon">:</div>
+    <div class="flip-card">
+      <span id="minutes">00</span>
+    </div>
+    <div class="colon">:</div>
+    <div class="flip-card" style="width: 160px; height: 190px; font-size: 100px;">
+      <span id="seconds">00</span>
+    </div>
+  </div>
+
+  <div class="timer-box">
+    <div class="timer-display" id="timerDisplay">25:00</div>
+    <button class="btn-start" onclick="toggleTimer()" id="startBtn">Start</button>
+    <button onclick="resetTimer(25)">25m</button>
+    <button onclick="resetTimer(5)">5m</button>
+  </div>
+
+<script>
+  var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function pad(n) { return n < 10 ? "0" + n : n; }
+
+  function updateClock() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var s = now.getSeconds();
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    h = h ? h : 12;
+
+    document.getElementById("hours").innerHTML = pad(h);
+    document.getElementById("minutes").innerHTML = pad(m);
+    document.getElementById("seconds").innerHTML = pad(s);
+    document.getElementById("ampm").innerHTML = ampm;
+
+    var dateStr = days[now.getDay()] + ", " + months[now.getMonth()] + " " + now.getDate() + ", " + now.getFullYear();
+    document.getElementById("dateText").innerHTML = dateStr;
+  }
+
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  var remaining = 25 * 60;
+  var timerInterval = null;
+
+  function renderTimer() {
+    var mins = Math.floor(remaining / 60);
+    var secs = remaining % 60;
+    document.getElementById("timerDisplay").innerHTML = pad(mins) + ":" + pad(secs);
+  }
+
+  function toggleTimer() {
+    var btn = document.getElementById("startBtn");
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.innerHTML = "Start";
+    } else {
+      btn.innerHTML = "Pause";
+      timerInterval = setInterval(function() {
+        if (remaining > 0) {
+          remaining--;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.innerHTML = "Done";
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer(mins) {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById("startBtn").innerHTML = "Start";
+    }
+    remaining = mins * 60;
+    renderTimer();
+  }
+</script>
+</body>
+</html>
